@@ -18,13 +18,25 @@ if (!isCodeAvailable($package)) {
     exit;
 }
 
-$invoice = uniqid('SHW'); // Unique invoice number
+// Sequential Invoice Number Generation
+$counter_file = __DIR__ . '/invoice_counter.txt';
+if (!file_exists($counter_file)) {
+    file_put_contents($counter_file, '0');
+}
+// Read last number and increment
+$last_count = (int)file_get_contents($counter_file);
+$current_count = $last_count + 1;
+file_put_contents($counter_file, $current_count);
+
+// Format: Shishir01, Shishir02...
+$invoice = 'Shishir' . str_pad($current_count, 2, '0', STR_PAD_LEFT);
+
 $_SESSION['mobile'] = $mobile;
 $_SESSION['package'] = $package;
 $_SESSION['price'] = $price;
 $_SESSION['invoice'] = $invoice;
 
-// Save metadata to temp file to handle session loss
+// Save metadata to temp file
 $metadata = [
     'mobile' => $mobile,
     'package' => $package,
@@ -63,7 +75,7 @@ if (!$token) {
 }
 
 $callback_url = $config['base_url'] . '/success.php';
-$response = $bkash->create_payment($token, $price, $invoice, $callback_url, $mobile);
+$response = $bkash->create_payment($token, $price, $invoice, $callback_url, $invoice);
 
 if (isset($response['statusCode']) && $response['statusCode'] === '0000' && isset($response['bkashURL'])) {
     header('Location: ' . $response['bkashURL']);
