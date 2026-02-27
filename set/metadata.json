@@ -1,0 +1,5 @@
+{
+  "name": "bKash Payment Integration",
+  "description": "A demo application for bKash Tokenized Checkout integration using sandbox credentials.",
+  "requestFramePermissions": []
+}
